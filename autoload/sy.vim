@@ -48,7 +48,7 @@ function! sy#start(...) abort
   else
     let path = s:get_path(bufnr)
     if !filereadable(path)
-      call sy#stop()
+      call sy#stop(bufnr)
       return
     elseif empty(sy.vcs)
       if get(sy, 'retry')
@@ -79,8 +79,8 @@ endfunction
 
 " #stop {{{1
 function! sy#stop(...) abort
-  let bufnr = bufnr('')
-  if empty(getbufvar(a:0 ? a:1 : bufnr, 'sy')) | return | endif
+  let bufnr = a:0 ? a:1 : bufnr('')
+  if empty(getbufvar(bufnr, 'sy')) | return | endif
   call sy#sign#remove_all_signs(bufnr)
   execute printf('autocmd! signify * <buffer=%d>', bufnr)
   call setbufvar(bufnr, 'sy', {})
@@ -101,7 +101,7 @@ endfunction
 
 " #stop_all {{{1
 function! sy#stop_all() abort
-  for bufnr in range(1, bufnr(''))
+  for bufnr in range(1, bufnr('$'))
     if !empty(getbufvar(bufnr, 'sy'))
       call sy#stop(bufnr)
     endif
