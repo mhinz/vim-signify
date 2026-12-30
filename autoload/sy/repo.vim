@@ -100,7 +100,7 @@ function! sy#repo#get_diff(bufnr, vcs, func) abort
           \ }))
     call setbufvar(a:bufnr, 'sy_job_id_'.a:vcs, job_id)
   elseif has('patch-8.0.902')
-    if type(job_id) != type(0)
+    if type(job_id) != type('')
       silent! call job_stop(job_id)
     endif
     let opts = {
